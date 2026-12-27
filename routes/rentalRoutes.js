@@ -269,3 +269,30 @@ router.post('/', authMiddleware, async (req, res) => {
         );
 
         const idRental = rentalResult[0].id_rental;
+
+        // 7. Simpan detail setiap unit
+        for (const detail of detailPesanan) {
+            await connection.query(
+                `INSERT INTO rental_details (
+                    id_rental,
+                    id_unit,
+                    id_package,
+                    tanggal_mulai_sewa,
+                    tanggal_selesai_sewa,
+                    harga_paket_saat_pesan,
+                    subtotal
+                )
+                VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+                [
+                    idRental,
+                    detail.id_unit,
+                    detail.id_package,
+                    detail.tanggal_mulai_sewa,
+                    detail.tanggal_selesai_sewa,
+                    detail.harga_paket_saat_pesan,
+                    detail.subtotal
+                ]
+            );
+        }
+
+        
