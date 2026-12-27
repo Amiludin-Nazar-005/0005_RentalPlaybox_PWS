@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Playbox Rental PS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="brand">🎮 Playbox Rental PS</div>
+    <nav>
+        <button data-page="beranda" class="active">Beranda</button>
+        <button data-page="game">Game</button>
+        <button data-page="unit">Unit & Jadwal</button>
+        <button data-page="pesan">Pesan Rental</button>
+        <button data-page="riwayat">Riwayat</button>
+    </nav>
+    <div id="user-box">
+        <button id="btn-login-nav" data-page="akun">Masuk / Daftar</button>
+    </div>
+</header>
+
+<main>
+    <div id="toast"></div>
+
+    <!-- BERANDA: konsol + paket -->
+    <section id="beranda" class="page active">
+        <h2>Jenis Konsol</h2>
+        <div id="list-console" class="grid"></div>
+
+        <h2>Paket Rental</h2>
+        <div id="list-package" class="grid"></div>
+    </section>
+
+    <!-- GAME per konsol -->
+    <section id="game" class="page">
+        <h2>Daftar Game</h2>
+        <label>Pilih konsol
+            <select id="select-console-game"></select>
+        </label>
+        <div id="list-game" class="grid"></div>
+    </section>
+
+    <!-- UNIT + cek ketersediaan -->
+    <section id="unit" class="page">
+        <h2>Cek Ketersediaan Unit</h2>
+        <form id="form-availability" class="card form-inline">
+            <label>Mulai <input type="datetime-local" id="avail-mulai" required></label>
+            <label>Selesai <input type="datetime-local" id="avail-selesai" required></label>
+            <button type="submit">Cek</button>
+        </form>
+        <div id="avail-result"></div>
+
+        <h2>Semua Unit</h2>
+        <table>
+            <thead>
+                <tr><th>Kode</th><th>Konsol</th><th>Kondisi</th><th>Status</th><th>Catatan</th></tr>
+            </thead>
+            <tbody id="table-unit"></tbody>
+        </table>
+    </section>
+
+    <!-- PESAN RENTAL -->
+    <section id="pesan" class="page">
+        <h2>Pesan Rental</h2>
+        <p class="hint" id="pesan-login-hint">Kamu harus login dulu untuk memesan.</p>
+
+        <div class="card">
+            <h3>1. Tambah unit ke pesanan</h3>
+            <div class="form-inline">
+                <label>Paket <select id="order-package"></select></label>
+                <label>Mulai sewa <input type="datetime-local" id="order-mulai"></label>
+                <label>Selesai <input type="text" id="order-selesai" readonly placeholder="otomatis"></label>
+                <button type="button" id="btn-cari-unit">Cari unit tersedia</button>
+            </div>
+            <div id="order-units"></div>
+        </div>
+
+        <div class="card">
+            <h3>2. Keranjang</h3>
+            <table>
+                <thead>
+                    <tr><th>Unit</th><th>Paket</th><th>Mulai</th><th>Selesai</th><th>Harga</th><th></th></tr>
+                </thead>
+                <tbody id="cart-body"></tbody>
+                <tfoot>
+                    <tr><th colspan="4">Total</th><th id="cart-total">Rp0</th><th></th></tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <form id="form-order" class="card">
+            <h3>3. Data pengantaran</h3>
+            <label>Nama penerima <input id="order-nama" required></label>
+            <label>No. telepon <input id="order-telp" required></label>
+            <label>Alamat pengantaran <textarea id="order-alamat" required></textarea></label>
+            <label>Catatan <textarea id="order-catatan"></textarea></label>
+            <button type="submit">Kirim Pesanan</button>
+        </form>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section id="riwayat" class="page">
+        <h2>Riwayat Pemesanan</h2>
+        <div id="list-riwayat"></div>
+    </section>
+
+    <!-- LOGIN / REGISTER / PROFIL -->
+    <section id="akun" class="page">
+        <div id="akun-guest" class="two-col">
+            <form id="form-login" class="card">
+                <h3>Masuk</h3>
+                <label>Email <input type="email" id="login-email" required></label>
+                <label>Password <input type="password" id="login-password" required></label>
+                <button type="submit">Masuk</button>
+            </form>
+
+            <form id="form-register" class="card">
+                <h3>Daftar</h3>
+                <label>Nama <input id="reg-nama" required></label>
+                <label>Email <input type="email" id="reg-email" required></label>
+                <label>No. telepon <input id="reg-telp"></label>
+                <label>Password (min. 8 karakter) <input type="password" id="reg-password" minlength="8" required></label>
+                <button type="submit">Daftar</button>
+            </form>
+        </div>
+
+        <div id="akun-user" class="card hidden">
+            <h3>Profil Saya</h3>
+            <div id="profil-data"></div>
+            <button id="btn-logout" class="danger">Keluar</button>
+        </div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
