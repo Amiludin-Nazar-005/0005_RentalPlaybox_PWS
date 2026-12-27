@@ -89,3 +89,25 @@ router.post('/', authMiddleware, async (req, res) => {
         // 2. Mulai transaksi database
         connection = await db.connect();
         await connection.query('BEGIN');
+
+        // 3. Kunci seluruh unit yang dipesan
+        // PostgreSQL: kirim array lalu pakai = ANY($1)
+        const { rows: units } = await connection.query(
+            `SELECT id_unit, id_console, kode_unit
+             FROM console_units
+             WHERE id_unit = ANY($1::int[])
+             AND kondisi = 'baik'
+             AND status_unit = 'aktif'
+             ORDER BY id_unit
+             FOR UPDATE`,
+            [unitIds]
+        );
+
+        if (units.length !== unitIds.length) {
+            await connection.query('ROLLBACK');
+
+            return res.status(400).json({
+                status: 'error',
+                message: 'Ada unit yang tidak ditemukan atau sedang tidak aktif'
+            });
+        }
