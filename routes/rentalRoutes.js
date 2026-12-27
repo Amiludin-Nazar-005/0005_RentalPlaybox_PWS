@@ -332,3 +332,108 @@ router.post('/', authMiddleware, async (req, res) => {
     }
 });
 
+
+// GET: Riwayat pemesanan pelanggan yang sedang login
+router.get('/my-rentals', authMiddleware, async (req, res) => {
+    try {
+        const { rows } = await db.query(
+            `SELECT
+                r.id_rental,
+                r.tanggal_pemesanan,
+                r.nama_penerima,
+                r.no_telepon_penerima,
+                r.alamat_pengantaran,
+                r.ongkos_kirim,
+                r.total_harga,
+                r.status_pesanan,
+                r.status_pengiriman,
+                r.catatan,
+
+                rd.id_detail,
+                rd.id_unit,
+                u.kode_unit,
+                c.nama_ps,
+                p.nama_paket,
+                p.jenis_layanan,
+                p.durasi_jam,
+                rd.tanggal_mulai_sewa,
+                rd.tanggal_selesai_sewa,
+                rd.harga_paket_saat_pesan,
+                rd.subtotal,
+                rd.status_pengembalian,
+                rd.tanggal_pengembalian_aktual
+
+            FROM rentals r
+            JOIN rental_details rd
+                ON r.id_rental = rd.id_rental
+            JOIN console_units u
+                ON rd.id_unit = u.id_unit
+            JOIN consoles c
+                ON u.id_console = c.id_console
+            JOIN packages p
+                ON rd.id_package = p.id_package
+
+            WHERE r.id_user = $1
+
+            ORDER BY r.tanggal_pemesanan DESC, rd.id_detail ASC`,
+            [req.user.id_user]
+        );
+
+        // Mengelompokkan detail berdasarkan ID rental
+        const rentalsMap = new Map();
+
+        rows.forEach(row => {
+            if (!rentalsMap.has(row.id_rental)) {
+                rentalsMap.set(row.id_rental, {
+                    id_rental: row.id_rental,
+                    tanggal_pemesanan: row.tanggal_pemesanan,
+                    nama_penerima: row.nama_penerima,
+                    no_telepon_penerima: row.no_telepon_penerima,
+                    alamat_pengantaran: row.alamat_pengantaran,
+                    ongkos_kirim: row.ongkos_kirim,
+                    total_harga: row.total_harga,
+                    status_pesanan: row.status_pesanan,
+                    status_pengiriman: row.status_pengiriman,
+                    catatan: row.catatan,
+                    detail: []
+                });
+            }
+
+            rentalsMap.get(row.id_rental).detail.push({
+                id_detail: row.id_detail,
+                id_unit: row.id_unit,
+                kode_unit: row.kode_unit,
+                nama_ps: row.nama_ps,
+                nama_paket: row.nama_paket,
+                jenis_layanan: row.jenis_layanan,
+                durasi_jam: row.durasi_jam,
+                tanggal_mulai_sewa: row.tanggal_mulai_sewa,
+                tanggal_selesai_sewa: row.tanggal_selesai_sewa,
+                harga_paket_saat_pesan: row.harga_paket_saat_pesan,
+                subtotal: row.subtotal,
+                status_pengembalian: row.status_pengembalian,
+                tanggal_pengembalian_aktual: row.tanggal_pengembalian_aktual
+            });
+        });
+
+        const data = Array.from(rentalsMap.values());
+
+        return res.status(200).json({
+            status: 'success',
+            message: 'Riwayat pemesanan berhasil ditemukan',
+            jumlah_pesanan: data.length,
+            data
+        });
+
+    } catch (error) {
+        console.error('Error riwayat rental:', error);
+
+        return res.status(500).json({
+            status: 'error',
+            message: 'Terjadi kesalahan saat mengambil riwayat pemesanan'
+        });
+    }
+});
+
+
+module.exports = router;
