@@ -295,4 +295,40 @@ router.post('/', authMiddleware, async (req, res) => {
             );
         }
 
-        
+        // 8. Simpan seluruh perubahan
+        await connection.query('COMMIT');
+
+        return res.status(201).json({
+            status: 'success',
+            message: 'Pemesanan rental berhasil dibuat',
+            data: {
+                id_rental: idRental,
+                id_user: req.user.id_user,
+                total_unit: detailPesanan.length,
+                total_harga: totalHarga,
+                ongkos_kirim: 0,
+                status_pesanan: 'menunggu_konfirmasi',
+                status_pengiriman: 'belum_dikirim',
+                detail: detailPesanan
+            }
+        });
+
+    } catch (error) {
+        if (connection) {
+            await connection.query('ROLLBACK');
+        }
+
+        console.error('Error booking rental:', error);
+
+        return res.status(500).json({
+            status: 'error',
+            message: 'Terjadi kesalahan saat membuat pemesanan'
+        });
+
+    } finally {
+        if (connection) {
+            connection.release();
+        }
+    }
+});
+
