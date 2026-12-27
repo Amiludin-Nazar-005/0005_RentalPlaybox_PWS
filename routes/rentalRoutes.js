@@ -166,3 +166,75 @@ router.post('/', authMiddleware, async (req, res) => {
                     message: `Durasi sewa harus ${paket.durasi_jam} jam untuk paket yang dipilih`
                 });
             }
+
+            // 5. Periksa bentrok jadwal
+            const { rows: bentrok } = await connection.query(
+                `SELECT rd.id_detail
+                 FROM rental_details rd
+                 JOIN rentals r
+                    ON rd.id_rental = r.id_rental
+                 WHERE rd.id_unit = $1
+                 AND (
+                    r.status_pesanan IN (
+                        'menunggu_konfirmasi',
+                        'menunggu_pembayaran',
+                        'diproses',
+                        'berlangsung'
+                    )
+                    OR (
+                        r.status_pesanan = 'selesai'
+                        AND COALESCE(
+                            rd.status_pengembalian,
+                            'menunggu_pengambilan'
+                        ) <> 'sudah_diambil'
+                    )
+                 )
+                 AND rd.tanggal_mulai_sewa < $2
+                 AND (
+                    CASE
+                        WHEN rd.status_pengembalian = 'sudah_diambil'
+                        AND rd.tanggal_pengembalian_aktual IS NOT NULL
+                        THEN rd.tanggal_pengembalian_aktual
+
+                        WHEN r.status_pesanan IN (
+                            'berlangsung',
+                            'selesai'
+                        )
+                        THEN TIMESTAMP '9999-12-31 23:59:59'
+
+                        ELSE rd.tanggal_selesai_sewa
+                    END
+                 ) > $3
+                 FOR UPDATE OF rd`,
+                [
+                    idUnit,
+                    item.tanggal_selesai_sewa,
+                    item.tanggal_mulai_sewa
+                ]
+            );
+
+            if (bentrok.length > 0) {
+                await connection.query('ROLLBACK');
+
+                return res.status(409).json({
+                    status: 'error',
+                    message: `Unit ${unit.kode_unit} sudah dipesan pada jadwal tersebut`,
+                    kode_unit: unit.kode_unit
+                });
+            }
+
+            const harga = Number(paket.harga);
+
+            detailPesanan.push({
+                id_unit: idUnit,
+                id_package: idPackage,
+                tanggal_mulai_sewa: item.tanggal_mulai_sewa,
+                tanggal_selesai_sewa: item.tanggal_selesai_sewa,
+                harga_paket_saat_pesan: harga,
+                subtotal: harga
+            });
+
+            totalHarga += harga;
+        }
+
+        
