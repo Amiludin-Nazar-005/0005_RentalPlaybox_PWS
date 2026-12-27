@@ -237,4 +237,35 @@ router.post('/', authMiddleware, async (req, res) => {
             totalHarga += harga;
         }
 
-        
+        // 6. Simpan data utama rental
+        const { rows: rentalResult } = await connection.query(
+            `INSERT INTO rentals (
+                id_user,
+                tanggal_pemesanan,
+                nama_penerima,
+                no_telepon_penerima,
+                alamat_pengantaran,
+                ongkos_kirim,
+                total_harga,
+                status_pesanan,
+                status_pengiriman,
+                catatan
+            )
+            VALUES (
+                $1, NOW(), $2, $3, $4, 0, $5,
+                'menunggu_konfirmasi',
+                'belum_dikirim',
+                $6
+            )
+            RETURNING id_rental`,
+            [
+                req.user.id_user,
+                nama_penerima.trim(),
+                no_telepon_penerima.trim(),
+                alamat_pengantaran.trim(),
+                totalHarga,
+                catatan || null
+            ]
+        );
+
+        const idRental = rentalResult[0].id_rental;
