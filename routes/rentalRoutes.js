@@ -111,3 +111,58 @@ router.post('/', authMiddleware, async (req, res) => {
                 message: 'Ada unit yang tidak ditemukan atau sedang tidak aktif'
             });
         }
+
+        // 4. Periksa paket dan jadwal setiap unit
+        const detailPesanan = [];
+        let totalHarga = 0;
+
+        for (const item of items) {
+            const idUnit = Number(item.id_unit);
+            const idPackage = Number(item.id_package);
+
+            const unit = units.find(
+                u => u.id_unit === idUnit
+            );
+
+            // Pastikan paket aktif dan sesuai dengan jenis PS
+            const { rows: packages } = await connection.query(
+                `SELECT id_package, id_console, durasi_jam, harga
+                 FROM packages
+                 WHERE id_package = $1
+                 AND status_aktif = TRUE`,
+                [idPackage]
+            );
+
+            if (
+                packages.length === 0 ||
+                packages[0].id_console !== unit.id_console
+            ) {
+                await connection.query('ROLLBACK');
+
+                return res.status(400).json({
+                    status: 'error',
+                    message: `Paket tidak valid untuk unit ${unit.kode_unit}`
+                });
+            }
+
+            const paket = packages[0];
+
+            const mulai = new Date(
+                item.tanggal_mulai_sewa.replace(' ', 'T')
+            );
+
+            const selesai = new Date(
+                item.tanggal_selesai_sewa.replace(' ', 'T')
+            );
+
+            const durasiJam =
+                (selesai.getTime() - mulai.getTime()) / 3600000;
+
+            if (durasiJam !== Number(paket.durasi_jam)) {
+                await connection.query('ROLLBACK');
+
+                return res.status(400).json({
+                    status: 'error',
+                    message: `Durasi sewa harus ${paket.durasi_jam} jam untuk paket yang dipilih`
+                });
+            }
