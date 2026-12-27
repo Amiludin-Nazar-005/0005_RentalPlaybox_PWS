@@ -85,3 +85,7 @@ router.post('/', authMiddleware, async (req, res) => {
                 message: 'Unit yang sama tidak boleh dipilih lebih dari satu kali'
             });
         }
+
+        // 2. Mulai transaksi database
+        connection = await db.connect();
+        await connection.query('BEGIN');
