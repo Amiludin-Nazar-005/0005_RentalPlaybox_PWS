@@ -1,0 +1,315 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Playbox Rental API",
+    "version": "1.0.0",
+    "description": "Login, salin token, lalu klik Authorize."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/api": {
+      "get": {
+        "tags": [
+          "Umum"
+        ],
+        "summary": "Cek backend",
+        "responses": {
+          "200": {
+            "description": "Backend berjalan"
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Registrasi pelanggan",
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "400": {
+            "description": "Input tidak valid"
+          },
+          "409": {
+            "description": "Email sudah terdaftar"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "nama": "Budi",
+                "email": "budi@example.com",
+                "password": "rahasia123",
+                "no_telepon": "081234567890"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login",
+        "responses": {
+          "200": {
+            "description": "Berhasil, berisi token"
+          },
+          "400": {
+            "description": "Input kurang"
+          },
+          "401": {
+            "description": "Email atau password salah"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "email": "budi@example.com",
+                "password": "rahasia123"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/profile": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Profil saya",
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          },
+          "401": {
+            "description": "Token tidak ada atau tidak valid"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/consoles": {
+      "get": {
+        "tags": [
+          "Katalog"
+        ],
+        "summary": "Daftar konsol",
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      }
+    },
+    "/api/packages": {
+      "get": {
+        "tags": [
+          "Katalog"
+        ],
+        "summary": "Daftar paket aktif",
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      }
+    },
+    "/api/games/console/{id_console}": {
+      "get": {
+        "tags": [
+          "Katalog"
+        ],
+        "summary": "Game per konsol",
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id_console",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "example": 1
+          }
+        ]
+      }
+    },
+    "/api/units": {
+      "get": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Daftar unit PS",
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          }
+        }
+      }
+    },
+    "/api/units/availability": {
+      "get": {
+        "tags": [
+          "Unit"
+        ],
+        "summary": "Cek ketersediaan",
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "400": {
+            "description": "Tanggal tidak valid"
+          }
+        },
+        "parameters": [
+          {
+            "name": "mulai",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2027-01-10 10:00:00"
+          },
+          {
+            "name": "selesai",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2027-01-11 10:00:00"
+          }
+        ]
+      }
+    },
+    "/api/rentals": {
+      "post": {
+        "tags": [
+          "Rental"
+        ],
+        "summary": "Buat pesanan",
+        "responses": {
+          "201": {
+            "description": "Berhasil"
+          },
+          "400": {
+            "description": "Data tidak valid"
+          },
+          "409": {
+            "description": "Jadwal bentrok"
+          },
+          "401": {
+            "description": "Token tidak ada atau tidak valid"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "nama_penerima": "Budi",
+                "no_telepon_penerima": "081234567890",
+                "alamat_pengantaran": "Jl. Contoh No. 1",
+                "catatan": "",
+                "items": [
+                  {
+                    "id_unit": 1,
+                    "id_package": 1,
+                    "tanggal_mulai_sewa": "2027-01-10 10:00:00",
+                    "tanggal_selesai_sewa": "2027-01-11 10:00:00"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rentals/my-rentals": {
+      "get": {
+        "tags": [
+          "Rental"
+        ],
+        "summary": "Riwayat pesanan saya",
+        "responses": {
+          "200": {
+            "description": "Berhasil"
+          },
+          "500": {
+            "description": "Kesalahan server"
+          },
+          "401": {
+            "description": "Token tidak ada atau tidak valid"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  }
+}
